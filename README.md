@@ -62,7 +62,7 @@ Using this library is relatively easy:
     // wait until the PTY child process is terminated
     int result = process.waitFor();
 
-The operating systems currently supported by pty4j are: Linux, OSX, Windows and FreeBSD.
+The operating systems currently supported by pty4j are: Linux, OSX, Windows, FreeBSD and OHOS (OpenHarmony, HarmonyOS).
 
 ## License
 

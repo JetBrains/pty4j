@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -59,8 +60,21 @@ public class PtyUtil {
     if (osType == Platform.FREEBSD) {
       return "freebsd/" + arch;
     }
+    if (isOHOS()) {
+      return "ohos/" + arch;
+    }
     throw new IllegalStateException("Pty4J has no native support for " +
       "OS name: " + System.getProperty("os.name") + " (JNA OS type: " + Platform.getOSType() + ")" +
       ", arch: " + System.getProperty("os.arch") + " (JNA arch: " + Platform.ARCH + ")");
+  }
+
+  /**
+   * Detects OHOS (OpenHarmony, HarmonyOS). Its JVMs report {@code os.name} as "HarmonyOS".
+   * We use this instead of {@link Platform#getOSType()} because our current JNA dependency does not recognize OHOS.
+   * TODO Update JNA to the OHOS aware version and drop this method.
+   */
+  public static boolean isOHOS() {
+    String osName = System.getProperty("os.name");
+    return osName != null && osName.toLowerCase(Locale.ENGLISH).startsWith("harmony");
   }
 }
