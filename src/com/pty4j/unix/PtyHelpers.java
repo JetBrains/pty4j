@@ -178,7 +178,7 @@ public class PtyHelpers {
     if (Platform.isOpenBSD()) {
       return new com.pty4j.unix.openbsd.OSFacadeImpl();
     }
-    if (Platform.isLinux() || Platform.isAndroid()) {
+    if (Platform.isLinux() || Platform.isAndroid() || PtyUtil.isOHOS()) {
       return new com.pty4j.unix.linux.OSFacadeImpl();
     }
     if (Platform.isWindows()) {

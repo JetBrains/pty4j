@@ -2,6 +2,7 @@
 
 package com.pty4j.unix
 
+import com.pty4j.util.PtyUtil
 import com.sun.jna.*
 import com.sun.jna.platform.unix.LibCAPI.size_t
 import com.sun.jna.platform.unix.LibCAPI.ssize_t
@@ -15,13 +16,13 @@ internal object CLibrary {
 
   @JvmField
   val EAGAIN: Int = when {
-    Platform.isLinux() || Platform.isSolaris() -> 0x0000000b
+    Platform.isLinux() || Platform.isSolaris() || PtyUtil.isOHOS() -> 0x0000000b
     else -> 0x00000023
   }
 
   @JvmField
   val O_NOCTTY: Int = when {
-    Platform.isLinux() -> 0x00000100
+    Platform.isLinux() || PtyUtil.isOHOS() -> 0x00000100
     Platform.isFreeBSD() -> 0x00008000
     Platform.isSolaris() -> 0x00000800
     else -> 0x00020000

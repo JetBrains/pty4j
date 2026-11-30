@@ -1,0 +1,58 @@
+#*******************************************************************************
+# Builds libpty.so for OHOS (OpenHarmony, HarmonyOS) using the OpenHarmony NDK clang toolchain.
+#
+# OHOS is musl-based and uses the Linux syscall ABI, so the same C sources as
+# the Linux build are used. It needs a dedicated native library because the binary is
+# linked against OHOS libc (soname "libc.so") and its sysroot, which is incompatible
+# with the glibc Linux builds.
+#
+# Prerequisites:
+#   OpenHarmony NDK, shipped inside DevEco Studio, e.g.
+#     /Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native
+#
+# Usage:
+#   make -f Makefile_ohos                 # uses the default NDK path below
+#   make -f Makefile_ohos OHOS_NDK=/path/to/openharmony/native
+#*******************************************************************************/
+
+# Root of the OpenHarmony NDK ("native" directory of the SDK). Override on the command line.
+OHOS_NDK ?= /Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native
+
+OHOS = ohos
+ARCH_AARCH64 = aarch64
+
+# Target-specific clang wrappers set the target triple and --sysroot automatically.
+AARCH64_CC = $(OHOS_NDK)/llvm/bin/aarch64-unknown-linux-ohos-clang
+
+CPPFLAGS = -I.
+# Same defines as the Linux build.
+CFLAGS += -fPIC -D_REENTRANT -D_GNU_SOURCE -O2
+
+INSTALL_DIR_AARCH64 = ../os/$(OHOS)/$(ARCH_AARCH64)
+
+LIB_NAME_PTY = libpty.so
+LIB_NAME_FULL_PTY_AARCH64 = $(INSTALL_DIR_AARCH64)/$(LIB_NAME_PTY)
+
+OBJS_PTY_AARCH64 = exec_pty_$(ARCH_AARCH64).o openpty_$(ARCH_AARCH64).o pfind_$(ARCH_AARCH64).o
+
+all: ohos_aarch64
+
+ohos_aarch64: $(LIB_NAME_FULL_PTY_AARCH64)
+
+rebuild: clean all
+
+$(LIB_NAME_FULL_PTY_AARCH64): $(OBJS_PTY_AARCH64)
+	mkdir -p $(INSTALL_DIR_AARCH64)
+	$(AARCH64_CC) -shared -Wl,-soname,$(LIB_NAME_PTY) $(LDFLAGS) -o $(LIB_NAME_FULL_PTY_AARCH64) $(OBJS_PTY_AARCH64)
+
+exec_pty_$(ARCH_AARCH64).o: exec_pty.c
+	$(AARCH64_CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ exec_pty.c
+
+openpty_$(ARCH_AARCH64).o: openpty.c
+	$(AARCH64_CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ openpty.c
+
+pfind_$(ARCH_AARCH64).o: pfind.c
+	$(AARCH64_CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ pfind.c
+
+clean:
+	$(RM) $(OBJS_PTY_AARCH64) $(LIB_NAME_FULL_PTY_AARCH64)
