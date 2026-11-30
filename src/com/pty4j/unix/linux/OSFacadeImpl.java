@@ -70,13 +70,7 @@ public class OSFacadeImpl implements PtyHelpers.OSFacade {
     void chdir(String dirpath);
   }
 
-  public interface Linux_Util_lib extends Library {
-    int login_tty(int fd);
-  }
-
   private static final C_lib m_Clib = Native.loadLibrary("c", C_lib.class);
-
-  private static final Linux_Util_lib m_Utillib = Native.loadLibrary("util", Linux_Util_lib.class);
 
   // CONSTUCTORS
 
@@ -188,11 +182,6 @@ public class OSFacadeImpl implements PtyHelpers.OSFacade {
   @Override
   public void unsetenv(String s) {
     m_Clib.unsetenv(s);
-  }
-
-  @Override
-  public int login_tty(int fd) {
-    return m_Utillib.login_tty(fd);
   }
 
   @Override

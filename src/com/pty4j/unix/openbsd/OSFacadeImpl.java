@@ -69,19 +69,12 @@ public class OSFacadeImpl implements PtyHelpers.OSFacade {
 
     void unsetenv(String s);
 
-    int login_tty(int fd);
-
     void chdir(String dirpath);
-  }
-
-  public interface OpenBSD_Util_lib extends Library {
-    int login_tty(int fd);
   }
 
   // VARIABLES
 
   private static final OpenBSD_C_lib m_Clib = Native.loadLibrary("c", OpenBSD_C_lib.class);
-  private static final OpenBSD_Util_lib m_Utillib = Native.loadLibrary("util", OpenBSD_Util_lib.class);
 
   // CONSTUCTORS
 
@@ -193,11 +186,6 @@ public class OSFacadeImpl implements PtyHelpers.OSFacade {
   @Override
   public void unsetenv(String s) {
     m_Clib.unsetenv(s);
-  }
-
-  @Override
-  public int login_tty(int fd) {
-    return m_Utillib.login_tty(fd);
   }
 
   @Override

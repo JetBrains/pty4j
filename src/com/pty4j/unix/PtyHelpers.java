@@ -99,8 +99,6 @@ public class PtyHelpers {
 
     void unsetenv(String s);
 
-    int login_tty(int fd);
-
     void chdir(String dirpath);
 
     default int read(int fd, byte[] buffer, int len) {

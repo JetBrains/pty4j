@@ -65,8 +65,6 @@ public class OSFacadeImpl implements PtyHelpers.OSFacade {
 
     void unsetenv(String s);
 
-    int login_tty(int fd);
-
     void chdir(String dirpath);
   }
 
@@ -184,11 +182,6 @@ public class OSFacadeImpl implements PtyHelpers.OSFacade {
   @Override
   public void unsetenv(String s) {
     m_Clib.unsetenv(s);
-  }
-
-  @Override
-  public int login_tty(int fd) {
-    return m_Clib.login_tty(fd);
   }
 
   @Override
